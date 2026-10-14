@@ -19,7 +19,7 @@ namespace Rebex.Security.Cryptography
 		/// <returns>Instance of <see cref="Curve25519"/>, or null.</returns>
 		public static Curve25519 Create(string algorithmName)
 		{
-			if (Curve25519Sha256 == algorithmName)
+			if (Curve25519Sha256.Equals(algorithmName, StringComparison.OrdinalIgnoreCase))
 				return new Curve25519();
 
 			return null;
@@ -77,6 +77,9 @@ namespace Rebex.Security.Cryptography
 		{
 			if (privateKey == null)
 				throw new ArgumentNullException("privateKey");
+
+			if (privateKey.Length != 32)
+				throw new ArgumentException("Private key must be 32 bytes long.", "privateKey");
 
 			_privateKey = (byte[])privateKey.Clone();
 		}

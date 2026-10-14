@@ -110,6 +110,8 @@ namespace Rebex.Security.Cryptography
         /// <param name="privateKeySeed">32-byte private key seed.</param>
         public void FromSeed(byte[] privateKeySeed)
         {
+            if (privateKeySeed == null)
+                throw new ArgumentNullException("privateKeySeed");
             if (privateKeySeed.Length != Ed25519Inner.PrivateKeySeedSizeInBytes)
                 throw new ArgumentException("Invalid private key seed.");
 
@@ -130,13 +132,17 @@ namespace Rebex.Security.Cryptography
             var seed = new byte[Ed25519Inner.PrivateKeySeedSizeInBytes];
             Array.Copy(privateKey, 0, seed, 0, Ed25519Inner.PrivateKeySeedSizeInBytes);
 
-            FromSeed(seed);
+            byte[] pub, pri;
+            Ed25519Inner.KeyPairFromSeed(out pub, out pri, seed);
 
             for (int i = 0; i < Ed25519Inner.PublicKeySizeInBytes; i++)
             {
-                if (_publicKey[i] != privateKey[Ed25519Inner.PublicKeySizeInBytes + i])
+                if (pub[i] != privateKey[Ed25519Inner.PublicKeySizeInBytes + i])
                     throw new InvalidOperationException("Mismatched public key.");
             }
+
+            _publicKey = pub;
+            _privateKey = pri;
         }
 
         /// <summary>
@@ -163,6 +169,11 @@ namespace Rebex.Security.Cryptography
         {
             if (message == null)
                 throw new ArgumentNullException("message");
+            if (signature == null)
+                throw new ArgumentNullException("signature");
+
+            if (signature.Length != Ed25519Inner.SignatureSizeInBytes)
+                return false;
 
             EnsurePublicKey();
             return Ed25519Inner.Verify(signature, message, _publicKey);

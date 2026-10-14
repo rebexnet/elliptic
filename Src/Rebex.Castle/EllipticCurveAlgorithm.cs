@@ -138,7 +138,10 @@ namespace Rebex.Security.Cryptography
 		/// <param name="algName">Algorithm name (see the public constants in <see cref="EllipticCurveAlgorithm"/> for supported values).</param>
 		public static EllipticCurveAlgorithm Create(string algName)
 		{
-			switch (algName.ToLower())
+			if (algName == null)
+				throw new ArgumentNullException("algName");
+
+			switch (algName.ToLowerInvariant())
 			{
 				case EcDsaSha2BrainpoolP256R1: return new EllipticCurveDsa("1.3.36.3.3.2.8.1.1.7", "brainpoolp256r1");
 				case EcDsaSha2BrainpoolP384R1: return new EllipticCurveDsa("1.3.36.3.3.2.8.1.1.11", "brainpoolp384r1");
@@ -245,9 +248,18 @@ namespace Rebex.Security.Cryptography
 			Array.Copy(publicKey, 1 + keySize, Y, 0, keySize);
 
 			var curve = _info.Parameters.Curve;
-			ECFieldElement x = curve.FromBigInteger(new BigInteger(1, X));
-			ECFieldElement y = curve.FromBigInteger(new BigInteger(1, Y));
+			BigInteger xi = new BigInteger(1, X);
+			BigInteger yi = new BigInteger(1, Y);
+			if (!curve.IsValidFieldElement(xi) || !curve.IsValidFieldElement(yi))
+				throw new InvalidOperationException("Invalid EC key.");
+
+			ECFieldElement x = curve.FromBigInteger(xi);
+			ECFieldElement y = curve.FromBigInteger(yi);
 			ECPoint q2 = new FpPoint(curve, x, y);
+
+			// reject points at infinity and points not lying on the curve (prevents invalid curve attacks)
+			if (q2.IsInfinity || !q2.IsValid())
+				throw new InvalidOperationException("Invalid EC key.");
 
 			PublicKey = new ECPublicKeyParameters(_info.AlgorithmName, q2, _info.Parameters);
 			PrivateKey = null;
@@ -271,6 +283,11 @@ namespace Rebex.Security.Cryptography
 
 			var ecpk = ECPrivateKeyStructure.GetInstance(seq);
 			BigInteger d = ecpk.GetKey();
+
+			// reject keys for a different named curve
+			var curveOid = ecpk.GetParameters() as DerObjectIdentifier;
+			if (curveOid != null && _info.PublicKeyParamSet != null && !curveOid.Equals(_info.PublicKeyParamSet))
+				throw new InvalidOperationException("EC key curve mismatch.");
 
 			// RFC 5915: The publicKey field of ECPrivateKey is OPTIONAL
 			var pub = ecpk.GetPublicKey();
