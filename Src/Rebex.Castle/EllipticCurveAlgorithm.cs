@@ -7,6 +7,7 @@ using Org.BouncyCastle.Asn1;
 using Org.BouncyCastle.Math.EC;
 using Org.BouncyCastle.Asn1.Sec;
 using Org.BouncyCastle.Asn1.X9;
+using Org.BouncyCastle.Crypto.Generators;
 
 namespace Rebex.Security.Cryptography
 {
@@ -187,12 +188,25 @@ namespace Rebex.Security.Cryptography
 		{
 			if (PublicKey != null)
 				return;
-			
-			var generator = GeneratorUtilities.GetKeyPairGenerator("ECDH");
-			generator.Init(new ECKeyGenerationParameters(_info.Parameters, new SecureRandom()));
-			var key = generator.GenerateKeyPair();
-			PublicKey = (ECPublicKeyParameters)key.Public;
-			PrivateKey = (ECPrivateKeyParameters)key.Private;
+
+			if (PrivateKey != null)
+			{
+				var publicKey = ECKeyPairGenerator.GetCorrespondingPublicKey(PrivateKey);
+
+				// reject point at infinity, which is not a valid public key
+				if (publicKey.Q.IsInfinity)
+					throw new InvalidOperationException("Invalid EC key.");
+
+				PublicKey = publicKey;
+			}
+			else
+			{
+				var generator = GeneratorUtilities.GetKeyPairGenerator("ECDH");
+				generator.Init(new ECKeyGenerationParameters(_info.Parameters, new SecureRandom()));
+				var key = generator.GenerateKeyPair();
+				PublicKey = (ECPublicKeyParameters)key.Public;
+				PrivateKey = (ECPrivateKeyParameters)key.Private;
+			}
 		}
 
 		internal void EnsurePrivate()
@@ -258,7 +272,20 @@ namespace Rebex.Security.Cryptography
 			var ecpk = ECPrivateKeyStructure.GetInstance(seq);
 			BigInteger d = ecpk.GetKey();
 
-			FromPublicKey(ecpk.GetPublicKey().GetBytes());
+			// RFC 5915: The publicKey field of ECPrivateKey is OPTIONAL
+			var pub = ecpk.GetPublicKey();
+			if (pub != null)
+			{
+				// FromPublicKey() sets PrivateKey = null
+				FromPublicKey(pub.GetBytes());
+			}
+			else
+			{
+				// Do not forget to reset (unrelated) PublicKey.
+				// It will be computed from PrivateKey in EnsurePublic() when needed.
+				PublicKey = null;
+			}
+
 			PrivateKey = new ECPrivateKeyParameters(_info.AlgorithmName, d, _info.Parameters);
 		}
 
