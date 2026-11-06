@@ -92,7 +92,22 @@ namespace Rebex.Security.Cryptography
 				throw new ArgumentNullException("otherPublicKey");
 
 			EnsurePrivateKey();
-			return Elliptic.Curve25519.GetSharedSecret(_privateKey, otherPublicKey);
+			byte[] sharedSecret = Elliptic.Curve25519.GetSharedSecret(_privateKey, otherPublicKey);
+
+			// Check for the all-zero value. This results from the fact that the
+			// X25519 function produces zero value if it operates on an input
+			// corresponding to a point with small order. See RFC 7748 for details.
+			byte check = 0;
+			for (int i = 0; i < sharedSecret.Length; i++)
+			{
+				check |= sharedSecret[i];
+			}
+			if (check == 0)
+			{
+				throw new InvalidOperationException("Public key is invalid.");
+			}
+
+			return sharedSecret;
 		}
 
 	}
