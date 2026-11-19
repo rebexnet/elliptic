@@ -2,15 +2,14 @@
 
 <project name="crypto" default="help" xmlns="http://tempuri.org/nant-donotuse.xsd">
 
+    <property name="tmp.dir" value="${path::combine(root.dir, 'tmp')}" />
+    <property name="out.dir" value="${path::combine(root.dir, 'out')}" />
+    <trycatch><try><rebex-build package="Tools" version="1.6.621" /></try><catch></catch></trycatch>
+
     <property name="keyfile" readonly="true" unless="${property::exists('keyfile')}" value="c:\data\RebexKey.snk" />
     
-    <!-- replace by vswhere once it gets nuget-packaged -->
-    <property name="vspath.16" readonly="true" value="c:\Program Files (x86)\Microsoft Visual Studio\2019\Professional\MSBuild\Current\Bin" />
-    <property name="msbuild.16.exe" readonly="true" value="${vspath.16}\MSBuild.exe" />
-    <property name="msbuild.3.5.exe" readonly="true" value="c:\Windows\Microsoft.NET\Framework\v3.5\MSBuild.exe" />
-    <property name="msbuild.common.params" readonly="true" value="/p:Configuration=Release /verbosity:minimal /nologo /p:SignAssembly=true /p:AssemblyOriginatorKeyFile=${keyfile}" />
-    
-    <property name="retarget.exe" readonly="true" value="Retarget/bin/Release/net40/retarget.exe" />
+    <property name="retarget.exe" readonly="true" value="${root.dir}/Src/Retarget/bin/Release/net40/retarget.exe" />
+    <property name="codesign.enable" value="false" if="${not property::exists('codesign.enable')}" />
     
     <target name="help">
         <echo message="Usage:" />
@@ -21,13 +20,15 @@
     </target>
 
     <target name="clean">
+        <property name="tools.path" value="" />
+        <property name="tools.path" value="tmp/.packages/${path::get-file-name(path::get-directory-name(rebex.build.tools.path))}" if="${property::exists('rebex.build.tools.path')}" />
         <delete>
-            <fileset basedir="..">
+            <fileset basedir="${root.dir}">
                 <include name="out/**" />
                 <include name="Src/*/bin/**" />
                 <include name="Src/*/obj/**" />
-                <include name="Src/*/tmp/**" />
-                <include name="Tmp/**" />
+                <include name="tmp/**" />
+                <exclude name="${tools.path}/**" if="${tools.path != ''}" />
             </fileset>
         </delete>
     </target>
@@ -38,42 +39,41 @@
     <target name="restore">
         <echo message="Restoring packages and dependencies..." />
         
-        <exec program="dotnet" commandline="restore Crypto.sln" />
-        
-        <if test="${not file::exists('../external/bouncyeccf/.git') or not file::exists('../external/Chaos.NaCl/.git')}">
-            <exec program="git">
-                <arg line="submodule init" />
-            </exec>
-            <exec program="git">
-                <arg line="submodule update --recursive --remote" />
-            </exec>
-        </if>
+        <exec program="dotnet" commandline="restore Crypto.sln" workingdir="${root.dir}/Src" />
+
+        <exec program="git" commandline="submodule update --init" workingdir="${root.dir}" />
+
+        <exec program="git" commandline="fetch" workingdir="${bouncyeccf.dir}" />
+        <exec program="git" commandline="checkout ${bouncyeccf.commit}" workingdir="${bouncyeccf.dir}" />
+
+        <exec program="git" commandline="fetch" workingdir="${chaos-nacl.dir}" />
+        <exec program="git" commandline="checkout ${chaos-nacl.commit}" workingdir="${chaos-nacl.dir}" />
     </target>
     
     <target name="pack-all">
-        <zip zipfile="../out/RebexEllipticCurvePlugins.zip">
-            <fileset basedir="../tmp/Rebex.Castle/lib">
+        <zip zipfile="${out.dir}/RebexEllipticCurvePlugins.zip">
+            <fileset basedir="${tmp.dir}/Rebex.Castle/lib">
                 <include name="**/*.dll" />
                 <include name="**/*.xml" />
             </fileset>
-            <fileset basedir="../tmp/Rebex.Ed25519/lib">
+            <fileset basedir="${tmp.dir}/Rebex.Ed25519/lib">
                 <include name="**/*.dll" />
                 <include name="**/*.xml" />
             </fileset>
-            <fileset basedir="../tmp/Rebex.Curve25519/lib">
+            <fileset basedir="${tmp.dir}/Rebex.Curve25519/lib">
                 <include name="**/*.dll" />
                 <include name="**/*.xml" />
             </fileset>
             <fileset basedir="..">
                 <include name="README.*" />
             </fileset>
-            <fileset basedir="../src/Rebex.Castle" prefix="licenses/Rebex.Castle">
+            <fileset basedir="Rebex.Castle" prefix="licenses/Rebex.Castle">
                 <include name="LICENSE.txt" />
             </fileset>
-            <fileset basedir="../src/Rebex.Curve25519" prefix="licenses/Rebex.Curve25519">
+            <fileset basedir="Rebex.Curve25519" prefix="licenses/Rebex.Curve25519">
                 <include name="LICENSE.txt" />
             </fileset>
-            <fileset basedir="../src/Rebex.Ed25519" prefix="licenses/Rebex.Ed25519">
+            <fileset basedir="Rebex.Ed25519" prefix="licenses/Rebex.Ed25519">
                 <include name="LICENSE.txt" />
             </fileset>
         </zip>
@@ -81,90 +81,78 @@
 
     <target name="bin.retarget">
         <echo message="Building retargeting utility..." />
-        <exec program="dotnet" workingdir="Retarget" commandline="build -c Release Retarget.csproj" />
+        <exec program="dotnet" workingdir="${root.dir}/Src/Retarget" commandline="build -c Release Retarget.csproj" />
 
         <fail message="retarget.exe not found" if="${not file::exists(retarget.exe)}" />
     </target>
+
+    <target name="bin.codesign">
+        <call target="codesign" if="${property::exists('codesign.exe')}" />
+    </target>
     
-    <target name="bin.modules">
+    <target name="bin.modules" depends="bin.retarget">
+        <fail message="Property 'buildnumber' is not set." if="${not property::exists('buildnumber')}" />
+        <property name="version" value="1.2.${buildnumber}" />
+
         <echo message="Building..." />
 
         <foreach item="String" in="Castle;Curve25519;Ed25519" delim=";" property="module">
-            <exec program="dotnet" workingdir="Rebex.${module}" commandline="build Rebex.${module}.csproj -c Release /p:SignAssembly=true /p:AssemblyOriginatorKeyFile=${keyfile}" />
+            <exec program="dotnet" workingdir="${root.dir}/Src/Rebex.${module}" commandline="build Rebex.${module}.csproj -c Release /p:SignAssembly=true /p:AssemblyOriginatorKeyFile=${keyfile}" />
         
-            <copy todir="../tmp/Rebex.${module}/lib">
-                <fileset basedir="Rebex.${module}/bin/Release">
+            <copy todir="${tmp.dir}/Rebex.${module}/lib">
+                <fileset basedir="${root.dir}/Src/Rebex.${module}/bin/Release">
                     <include name="**/Rebex.${module}.xml" />
                 </fileset>
             </copy>
 
             <foreach item="String" in="net20;net40;netstandard1.5;netstandard2.0;netstandard2.1;net6.0;net8.0;net10.0" delim=";" property="platform">
-                <exec program="${retarget.exe}" verbose="false" workingdir="Rebex.${module}">
+                <exec program="${retarget.exe}" verbose="false" workingdir="${root.dir}/Src/Rebex.${module}">
                     <arg value="bin/Release/${platform}/Rebex.${module}.dll" />
-                    <arg value="../../tmp/Rebex.${module}/lib/${platform}/Rebex.${module}.dll" />
+                    <arg value="${tmp.dir}/Rebex.${module}/lib/${platform}/Rebex.${module}.dll" />
                     <arg value="current" />
                     <arg value="${keyfile}" />
                 </exec>
             </foreach>
 
-            <mkdir dir="../tmp/Rebex.${module}/lib/monoandroid40" />
-            <exec program="${retarget.exe}" verbose="false" workingdir="Rebex.${module}">
+            <mkdir dir="${tmp.dir}/Rebex.${module}/lib/monoandroid40" />
+            <exec program="${retarget.exe}" verbose="false" workingdir="${root.dir}/Src/Rebex.${module}">
                 <arg value="bin/Release/net40/Rebex.${module}.dll" />
-                <arg value="../../tmp/Rebex.${module}/lib/monoandroid40/Rebex.${module}.dll" />
+                <arg value="${tmp.dir}/Rebex.${module}/lib/monoandroid40/Rebex.${module}.dll" />
                 <arg value="xamarin" />
                 <arg value="${keyfile}" />
             </exec>
-            <copy file="Rebex.${module}/bin/Release/net40/Rebex.${module}.xml" todir="../tmp/Rebex.${module}/lib/monoandroid40" />
+            <copy file="${root.dir}/Src/Rebex.${module}/bin/Release/net40/Rebex.${module}.xml" todir="${tmp.dir}/Rebex.${module}/lib/monoandroid40" />
 
-            <copy file="../tmp/Rebex.${module}/lib/monoandroid40/Rebex.${module}.dll" todir="../tmp/Rebex.${module}/lib/xamarinios10" />
-            <copy file="Rebex.${module}/bin/Release/net40/Rebex.${module}.xml" todir="../tmp/Rebex.${module}/lib/xamarinios10" />
+            <copy file="${tmp.dir}/Rebex.${module}/lib/monoandroid40/Rebex.${module}.dll" todir="${tmp.dir}/Rebex.${module}/lib/xamarinios10" />
+            <copy file="${root.dir}/Src/Rebex.${module}/bin/Release/net40/Rebex.${module}.xml" todir="${tmp.dir}/Rebex.${module}/lib/xamarinios10" />
 
-            <copy file="Rebex.${module}/LICENSE.txt" todir="../tmp/Rebex.${module}" />
+            <foreach item="File" property="loc.dll.file" if="${codesign.enable}">
+            <in>
+                <items basedir="${tmp.dir}/Rebex.${module}/lib">
+                    <include name="**/*.dll" />
+                </items>
+            </in>
+            <do>
+                <exec program="${codesign.exe}" commandline="${loc.dll.file}" />
+            </do>
+            </foreach>
+
+            <copy file="${root.dir}/Src/Rebex.${module}/LICENSE.txt" todir="${tmp.dir}/Rebex.${module}" />
                 
-            <exec program="nuget" workingdir="Rebex.${module}" commandline="pack Rebex.Elliptic.${module}.nuspec -BasePath ../../tmp/Rebex.${module} -OutputDirectory ../../out" />
+            <exec program="nuget" workingdir="${root.dir}/Src/Rebex.${module}" commandline="pack Rebex.Elliptic.${module}.nuspec -Version ${version} -BasePath ${tmp.dir}/Rebex.${module} -OutputDirectory ${out.dir}" verbose="true" />
+            <if test="${codesign.enable}">
+                <exec program="${codesign.exe}" workingdir="${out.dir}" commandline="Rebex.Elliptic.${module}.${version}.nupkg" verbose="true" />
+            </if>
 
         </foreach>
 
     </target>
 
-    <target name="bin.cf">
-        <echo message="Building..." />
+    <target name="build" depends="bin">
+    </target>
 
-        <exec program="${msbuild.3.5.exe}" commandline="Crypto.CF.sln ${msbuild.common.params}" />
-
-        <foreach item="String" in="Castle;Curve25519;Ed25519" delim=";" property="module">
-
-            <copy file="Rebex.${module}/bin/Release/net35-cf/Rebex.${module}.xml" todir="../tmp/netcf35" />
-
-            <exec program="${retarget.exe}" verbose="false">
-                <arg value="Rebex.${module}/bin/Release/net35-cf/Rebex.${module}.dll" />
-                <arg value="../tmp/netcf35/Rebex.${module}.dll" />
-                <arg value="current" />
-                <arg value="${keyfile}" />
-            </exec>
-
-        </foreach>
-
-        <mkdir dir="../out" />
-
-        <zip zipfile="../out/RebexEllipticCurvePluginsCF.zip">
-            <fileset basedir="../tmp/">
-                <include name="netcf35/*" />
-            </fileset>
-            <fileset basedir="..">
-                <include name="README.*" />
-            </fileset>
-            <fileset basedir="../src/Rebex.Castle" prefix="licenses/Rebex.Castle">
-                <include name="LICENSE.txt" />
-            </fileset>
-            <fileset basedir="../src/Rebex.Curve25519" prefix="licenses/Rebex.Curve25519">
-                <include name="LICENSE.txt" />
-            </fileset>
-            <fileset basedir="../src/Rebex.Ed25519" prefix="licenses/Rebex.Ed25519">
-                <include name="LICENSE.txt" />
-            </fileset>
-        </zip>
-
+    <target name="publish" depends="bin.codesign,build">
+        <echo message="Done." />
     </target>
 
 </project>

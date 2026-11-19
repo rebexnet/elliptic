@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 
-<project name="crypto" default="help" basedir="Src" xmlns="http://tempuri.org/nant-donotuse.xsd">
-	<include buildfile="make.build" />
+<project name="crypto" default="help" xmlns="http://tempuri.org/nant-donotuse.xsd">
+    <property name="git.repository" value="elliptic" />
+    <property name="root.dir" value="${path::get-directory-name(project::get-buildfile-path())}" />
+
+    <property name="bouncyeccf.commit" value="96f7e631311741f4dadbec231e037f7097eb5840" />
+    <property name="bouncyeccf.dir" value="${path::combine(root.dir, 'external/bouncyeccf')}" />
+
+    <property name="chaos-nacl.commit" value="2c861348dc45369508e718aa08611c53b53553db" />
+    <property name="chaos-nacl.dir" value="${path::combine(root.dir, 'external/Chaos.NaCl')}" />
+
+    <include buildfile="Src/make.build" />
 </project>
