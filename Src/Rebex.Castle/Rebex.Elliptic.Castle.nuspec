@@ -17,8 +17,8 @@ Suitable for stand-alone usage or as a plugin for Rebex components.
 See https://www.rebex.net/kb/simple-elliptic-curve-libraries/ for usage instructions.
 
 Supported platforms:
-- .NET 6/8
-- .NET Framework 4.0-4.8
+- .NET 6-11
+- .NET Framework 4.0-4.8.1
 - .NET Framework 2.0-3.5 SP1
 - .NET Core 3.0-3.1 (via .NET Standard 2.1)
 - .NET Core 2.0-2.2 (via .NET Standard 2.0)
@@ -31,6 +31,7 @@ Supported platforms:
     </description>
     <tags>ECDSA ECDH ECC brainpool nistp256 nistp384 nistp521 elliptic curve cryptography</tags>
     <dependencies>
+      <group targetFramework="net10.0" />
       <group targetFramework="net8.0" />
       <group targetFramework="net6.0" />
       <group targetFramework=".NETFramework4.0" />

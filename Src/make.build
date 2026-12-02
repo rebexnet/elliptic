@@ -98,7 +98,7 @@
                 </fileset>
             </copy>
 
-            <foreach item="String" in="net20;net40;netstandard1.5;netstandard2.0;netstandard2.1;net6.0;net8.0" delim=";" property="platform">
+            <foreach item="String" in="net20;net40;netstandard1.5;netstandard2.0;netstandard2.1;net6.0;net8.0;net10.0" delim=";" property="platform">
                 <exec program="${retarget.exe}" verbose="false" workingdir="Rebex.${module}">
                     <arg value="bin/Release/${platform}/Rebex.${module}.dll" />
                     <arg value="../../tmp/Rebex.${module}/lib/${platform}/Rebex.${module}.dll" />
