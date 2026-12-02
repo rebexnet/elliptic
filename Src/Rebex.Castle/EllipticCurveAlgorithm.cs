@@ -83,8 +83,8 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Initializes a new instance of <see cref="EllipticCurveAlgorithm"/> class.
 		/// </summary>
-		/// <param name="oid">Object Identifier of the curve</param>
-		/// <param name="curveName">Curve name</param>
+		/// <param name="oid">Object Identifier of the curve.</param>
+		/// <param name="curveName">ECC curve name.</param>
 		protected EllipticCurveAlgorithm(string oid, string curveName)
 		{
 			if (curveName == null) throw new ArgumentNullException("curveName");
@@ -134,6 +134,7 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Returns a new instance of <see cref="EllipticCurveAlgorithm"/> class or <c>null</c> if the algorithm name is not supported.
 		/// </summary>
+		/// <param name="algName">Algorithm name (see the public constants in <see cref="EllipticCurveAlgorithm"/> for supported values).</param>
 		public static EllipticCurveAlgorithm Create(string algName)
 		{
 			switch (algName.ToLower())
@@ -159,7 +160,7 @@ namespace Rebex.Security.Cryptography
 		internal int BitLength { get; private set; }
 		
 		/// <summary>
-		/// Gets curve name
+		/// Gets the ECC curve name.
 		/// </summary>
 		public string CurveName { get; private set; }
 
@@ -205,10 +206,7 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Initializes the algorithm from public key.
 		/// </summary>
-		/// <remarks>
-		/// byte[] X
-		/// byte[] Y
-		/// </remarks>
+		/// <param name="publicKey">Public key encoded as an uncompressed point (<c>0x04 || X || Y</c>).</param>
 		public void FromPublicKey(byte[] publicKey)
 		{
 			if (publicKey == null)
@@ -242,8 +240,9 @@ namespace Rebex.Security.Cryptography
 		}
 
 		/// <summary>
-		/// Initializes the elliptic curve algorithm from private key. 
+		/// Initializes the elliptic curve algorithm from private key.
 		/// </summary>
+		/// <param name="privateKey">DER-encoded ECPrivateKey structure as defined in RFC 5915.</param>
 		public void FromPrivateKey(byte[] privateKey)
 		{
 			if (privateKey == null)
@@ -266,7 +265,7 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Returns the private key.
 		/// </summary>
-		/// <returns></returns>
+		/// <returns>Private key.</returns>
 		public byte[] GetPrivateKey()
 		{
 			EnsurePrivate();
@@ -279,7 +278,7 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Returns the public key.
 		/// </summary>
-		/// <returns></returns>
+		/// <returns>Public key.</returns>
 		public byte[] GetPublicKey()
 		{
 			EnsurePublic();

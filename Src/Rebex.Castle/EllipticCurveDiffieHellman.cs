@@ -12,6 +12,8 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Initializes a new instance of EllipticCurveDiffieHellman class.
 		/// </summary>
+		/// <param name="oid">Object Identifier of the curve.</param>
+		/// <param name="curveName">ECC curve name.</param>
 		public EllipticCurveDiffieHellman(string oid, string curveName) : base(oid, curveName)
 		{
 		}
@@ -19,6 +21,8 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Returns shared secret for other party's public key and own private key.
 		/// </summary>
+		/// <param name="otherPublicKey">Other party's public key.</param>
+		/// <returns>Shared secret key.</returns>
 		public byte[] GetSharedSecret(byte[] otherPublicKey)
 		{
 			if (otherPublicKey == null)

@@ -4,10 +4,18 @@ using Ed25519Inner = Chaos.NaCl.Ed25519;
 
 namespace Rebex.Security.Cryptography
 {
+    /// <summary>
+    /// Edwards-curve Digital Signature Algorithm (EdDSA), using an elliptic curve related to X25519.
+    /// </summary>
     public class Ed25519
     {
         private const string NAME = "ed25519-sha512";
 
+        /// <summary>
+        /// Creates a new instance of <see cref="Ed25519"/> class.
+        /// </summary>
+        /// <param name="name">Algorithm name. Only <c>"ed25519-sha512"</c> is supported.</param>
+        /// <returns>Instance of <see cref="Ed25519"/>, or null.</returns>
         public static object Create(string name)
         {
             if (NAME.Equals(name, StringComparison.OrdinalIgnoreCase))
@@ -64,6 +72,7 @@ namespace Rebex.Security.Cryptography
         /// <summary>
         /// Returns public key.
         /// </summary>
+        /// <returns>Public key.</returns>
         public byte[] GetPublicKey()
         {
             EnsurePublicKey();
@@ -73,6 +82,7 @@ namespace Rebex.Security.Cryptography
         /// <summary>
         /// Returns private key.
         /// </summary>
+        /// <returns>Private key.</returns>
         public byte[] GetPrivateKey()
         {
             EnsurePrivateKey();
@@ -82,6 +92,7 @@ namespace Rebex.Security.Cryptography
         /// <summary>
         /// Initializes the algorithm from public key.
         /// </summary>
+        /// <param name="publicKey">32-byte public key.</param>
         public void FromPublicKey(byte[] publicKey)
         {
             if (publicKey == null)
@@ -96,6 +107,7 @@ namespace Rebex.Security.Cryptography
         /// <summary>
         /// Initializes the algorithm from private key seed.
         /// </summary>
+        /// <param name="privateKeySeed">32-byte private key seed.</param>
         public void FromSeed(byte[] privateKeySeed)
         {
             if (privateKeySeed.Length != Ed25519Inner.PrivateKeySeedSizeInBytes)
@@ -107,6 +119,7 @@ namespace Rebex.Security.Cryptography
         /// <summary>
         /// Initializes the algorithm from private key.
         /// </summary>
+        /// <param name="privateKey">64-byte expanded private key (32-byte seed followed by 32-byte public key).</param>
         public void FromPrivateKey(byte[] privateKey)
         {
             if (privateKey == null)
@@ -129,6 +142,8 @@ namespace Rebex.Security.Cryptography
         /// <summary>
         /// Signs the supplied <paramref name="message"/>.
         /// </summary>
+        /// <param name="message">Message to sign.</param>
+        /// <returns>Signature.</returns>
         public byte[] SignMessage(byte[] message)
         {
             if (message == null)
@@ -141,6 +156,9 @@ namespace Rebex.Security.Cryptography
         /// <summary>
         /// Verifies the given signature matches the supplied message.
         /// </summary>
+        /// <param name="message">Signed message.</param>
+        /// <param name="signature">64-byte signature to verify.</param>
+        /// <returns>True if valid; false otherwise.</returns>
         public bool VerifyMessage(byte[] message, byte[] signature)
         {
             if (message == null)

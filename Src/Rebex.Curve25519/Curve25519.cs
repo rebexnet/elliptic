@@ -16,6 +16,7 @@ namespace Rebex.Security.Cryptography
 		/// Creates a new instance of <see cref="Curve25519"/> class.
 		/// </summary>
 		/// <param name="algorithmName">Algorithm name. Only <see cref="Curve25519Sha256"/> is supported.</param>
+		/// <returns>Instance of <see cref="Curve25519"/>, or null.</returns>
 		public static Curve25519 Create(string algorithmName)
 		{
 			if (Curve25519Sha256 == algorithmName)
@@ -39,10 +40,11 @@ namespace Rebex.Security.Cryptography
 			if (_privateKey == null)
 				_privateKey = Elliptic.Curve25519.CreateRandomPrivateKey();
 		}
-		
+
 		/// <summary>
 		/// Returns public key.
 		/// </summary>
+		/// <returns>Public key.</returns>
 		public byte[] GetPublicKey()
 		{
 			EnsurePrivateKey();
@@ -52,6 +54,7 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Returns private key.
 		/// </summary>
+		/// <returns>Private key.</returns>
 		public byte[] GetPrivateKey()
 		{
 			EnsurePrivateKey();
@@ -59,7 +62,7 @@ namespace Rebex.Security.Cryptography
 		}
 
 		/// <summary>
-		/// Initializes the algorithm from public key.
+		/// Not supported.
 		/// </summary>
 		public void FromPublicKey(byte[] publicKey)
 		{
@@ -69,6 +72,7 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Initializes the algorithm from private key.
 		/// </summary>
+		/// <param name="privateKey">32-byte private key.</param>
 		public void FromPrivateKey(byte[] privateKey)
 		{
 			if (privateKey == null)
@@ -80,6 +84,8 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Returns shared secret for other party's public key and own private key.
 		/// </summary>
+		/// <param name="otherPublicKey">Other party's 32-byte public key.</param>
+		/// <returns>Shared secret key.</returns>
 		public byte[] GetSharedSecret(byte[] otherPublicKey)
 		{
 			if (otherPublicKey == null)

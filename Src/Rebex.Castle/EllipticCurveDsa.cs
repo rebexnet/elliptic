@@ -9,15 +9,15 @@ using Org.BouncyCastle.Crypto.Signers;
 namespace Rebex.Security.Cryptography
 {
 	/// <summary>
-	/// Elliptic curve Digital Signature Algorithm (ECDSA)
+	/// Elliptic curve Digital Signature Algorithm (ECDSA).
 	/// </summary>
 	public class EllipticCurveDsa : EllipticCurveAlgorithm
 	{
 		/// <summary>
 		/// Initializes a new instance of EllipticCurveDsa class.
 		/// </summary>
-		/// <param name="oid">ASN.1 Object Identifier (OID)</param>
-		/// <param name="curveName">ECC curve name</param>
+		/// <param name="oid">Object Identifier of the curve.</param>
+		/// <param name="curveName">ECC curve name.</param>
 		public EllipticCurveDsa(string oid, string curveName) : base(oid, curveName)
 		{
 		}
@@ -25,6 +25,8 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Signs the supplied <paramref name="hash"/>.
 		/// </summary>
+		/// <param name="hash">Hash of the data to sign.</param>
+		/// <returns>Signature.</returns>
 		public byte[] SignHash(byte[] hash)
 		{
 			if (hash == null)
@@ -37,6 +39,8 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Signs the supplied <paramref name="message"/>.
 		/// </summary>
+		/// <param name="message">Message to sign.</param>
+		/// <returns>Signature.</returns>
 		public byte[] SignMessage(byte[] message)
 		{
 			if (message == null) throw new ArgumentNullException("message");
@@ -65,6 +69,9 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Verifies the given signature matches the supplied hash.
 		/// </summary>
+		/// <param name="hash">Hash of the signed data.</param>
+		/// <param name="signature">Signature to verify.</param>
+		/// <returns>Signature.</returns>
 		public bool VerifyHash(byte[] hash, byte[] signature)
 		{
 			if (hash == null) throw new ArgumentNullException("hash");
@@ -76,6 +83,9 @@ namespace Rebex.Security.Cryptography
 		/// <summary>
 		/// Verifies the given signature matches the supplied message.
 		/// </summary>
+		/// <param name="message">Signed message.</param>
+		/// <param name="signature">Signature to verify.</param>
+		/// <returns>True if valid; false otherwise.</returns>
 		public bool VerifyMessage(byte[] message, byte[] signature)
 		{
 			if (message == null) throw new ArgumentNullException("message");
