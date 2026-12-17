@@ -48,6 +48,11 @@ namespace Rebex.Security.Cryptography
 		public const string EcDsaSha2Nistp521 = "ecdsa-sha2-nistp521";
 
 		/// <summary>
+		/// ECDSA with 256-bit secp256k1 curve.
+		/// </summary>
+		public const string EcDsaSha2Secp256K1 = "ecdsa-sha2-secp256k1";
+
+		/// <summary>
 		/// Elliptic Curve Diffie-Hellman with 256-bit ECC Brainpool curve brainpoolP256r1.
 		/// </summary>
 		public const string EcdhSha2BrainpoolP256R1 = "ecdh-sha2-brainpoolp256r1";
@@ -76,6 +81,12 @@ namespace Rebex.Security.Cryptography
 		/// Elliptic Curve Diffie-Hellman with 521-bit NIST curve P-521.
 		/// </summary>
 		public const string EcdhSha2Nistp521 = "ecdh-sha2-nistp521";
+
+		/// <summary>
+		/// Elliptic Curve Diffie-Hellman with 256-bit secp256k1 curve.
+		/// </summary>
+		public const string EcdhSha2Secp256K1 = "ecdh-sha2-secp256k1";
+
 		#endregion
 
 		private readonly ECKeyParametersExt _info;
@@ -149,12 +160,14 @@ namespace Rebex.Security.Cryptography
 				case EcDsaSha2Nistp256: return new EllipticCurveDsa("1.2.840.10045.3.1.7", "nistp256");
 				case EcDsaSha2Nistp384: return new EllipticCurveDsa("1.3.132.0.34", "nistp384");
 				case EcDsaSha2Nistp521: return new EllipticCurveDsa("1.3.132.0.35", "nistp521");
+				case EcDsaSha2Secp256K1: return new EllipticCurveDsa("1.3.132.0.10", "secp256k1");
 				case EcdhSha2BrainpoolP256R1: return new EllipticCurveDiffieHellman("1.3.36.3.3.2.8.1.1.7", "brainpoolp256r1");
 				case EcdhSha2BrainpoolP384R1: return new EllipticCurveDiffieHellman("1.3.36.3.3.2.8.1.1.11", "brainpoolp384r1");
 				case EcdhSha2BrainpoolP512R1: return new EllipticCurveDiffieHellman("1.3.36.3.3.2.8.1.1.13", "brainpoolp512r1");
 				case EcdhSha2Nistp256: return new EllipticCurveDiffieHellman("1.2.840.10045.3.1.7", "nistp256");
 				case EcdhSha2Nistp384: return new EllipticCurveDiffieHellman("1.3.132.0.34", "nistp384");
 				case EcdhSha2Nistp521: return new EllipticCurveDiffieHellman("1.3.132.0.35", "nistp521");
+				case EcdhSha2Secp256K1: return new EllipticCurveDiffieHellman("1.3.132.0.10", "secp256k1");
 				default:
 					return null;
 			}
