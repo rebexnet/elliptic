@@ -4,8 +4,8 @@
     <property name="git.repository" value="elliptic" />
     <property name="root.dir" value="${path::get-directory-name(project::get-buildfile-path())}" />
 
-    <property name="bouncyeccf.commit" value="96f7e631311741f4dadbec231e037f7097eb5840" />
-    <property name="bouncyeccf.dir" value="${path::combine(root.dir, 'external/bouncyeccf')}" />
+    <property name="bc-csharp.commit" value="4007498b13582d90ee1eda5d9920c324428b98b3" />
+    <property name="bc-csharp.dir" value="${path::combine(root.dir, 'external/bc-csharp')}" />
 
     <property name="chaos-nacl.commit" value="2c861348dc45369508e718aa08611c53b53553db" />
     <property name="chaos-nacl.dir" value="${path::combine(root.dir, 'external/Chaos.NaCl')}" />

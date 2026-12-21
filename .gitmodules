@@ -1,7 +1,6 @@
-[submodule "external/bouncyeccf"]
-	path = external/bouncyeccf
-	url = https://github.com/rebexnet/BouncyECCF.git
-	branch = master
+[submodule "external/bc-csharp"]
+	path = external/bc-csharp
+	url = https://github.com/bcgit/bc-csharp
 
 [submodule "external/Chaos.NaCl"]
 	path = external/Chaos.NaCl

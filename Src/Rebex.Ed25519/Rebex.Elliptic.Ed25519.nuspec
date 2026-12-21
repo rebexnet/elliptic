@@ -3,7 +3,7 @@
   <metadata>
     <id>Rebex.Elliptic.Ed25519</id>
     <title>Rebex.Elliptic.Ed25519</title>
-    <version>1.2.2</version>
+    <version>1.2.3</version>
     <authors>REBEX ČR s.r.o.</authors>
     <owners>REBEX ČR s.r.o.</owners>
     <license type="file">LICENSE.txt</license>

@@ -104,7 +104,7 @@ namespace Rebex.Security.Cryptography
 
 			CurveName = curveName;
 
-			X9ECParameters x9 = CustomNamedCurves.GetByName(oid);
+			X9ECParameters x9 = ECUtilities.FindECCurveByName(oid);
 			if (x9 != null)
 			{
 				_info = new ECKeyParametersExt(x9);
@@ -217,7 +217,7 @@ namespace Rebex.Security.Cryptography
 			}
 			else
 			{
-				var generator = GeneratorUtilities.GetKeyPairGenerator("ECDH");
+				var generator = new ECKeyPairGenerator("ECDH");
 				generator.Init(new ECKeyGenerationParameters(_info.Parameters, new SecureRandom()));
 				var key = generator.GenerateKeyPair();
 				PublicKey = (ECPublicKeyParameters)key.Public;

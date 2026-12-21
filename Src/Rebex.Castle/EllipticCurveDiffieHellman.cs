@@ -1,5 +1,5 @@
 ﻿using Org.BouncyCastle.Math;
-using Org.BouncyCastle.Security;
+using Org.BouncyCastle.Crypto.Agreement;
 using System;
 
 namespace Rebex.Security.Cryptography
@@ -33,7 +33,7 @@ namespace Rebex.Security.Cryptography
 			var ecdh2 = CreateBase();
 			ecdh2.FromPublicKey(otherPublicKey);
 
-			var agreement = AgreementUtilities.GetBasicAgreement("ECDH");
+			var agreement = new ECDHBasicAgreement();
 			agreement.Init(PrivateKey);
 
 			BigInteger sharedSecret = agreement.CalculateAgreement(ecdh2.PublicKey);

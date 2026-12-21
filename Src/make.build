@@ -39,12 +39,12 @@
     <target name="restore">
         <echo message="Restoring packages and dependencies..." />
         
-        <exec program="dotnet" commandline="restore Crypto.sln" workingdir="${root.dir}/Src" />
+        <exec program="dotnet" commandline="restore Crypto.slnx" workingdir="${root.dir}/Src" />
 
         <exec program="git" commandline="submodule update --init" workingdir="${root.dir}" />
 
-        <exec program="git" commandline="fetch" workingdir="${bouncyeccf.dir}" />
-        <exec program="git" commandline="checkout ${bouncyeccf.commit}" workingdir="${bouncyeccf.dir}" />
+        <exec program="git" commandline="fetch" workingdir="${bc-csharp.dir}" />
+        <exec program="git" commandline="checkout ${bc-csharp.commit}" workingdir="${bc-csharp.dir}" />
 
         <exec program="git" commandline="fetch" workingdir="${chaos-nacl.dir}" />
         <exec program="git" commandline="checkout ${chaos-nacl.commit}" workingdir="${chaos-nacl.dir}" />

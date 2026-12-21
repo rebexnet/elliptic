@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/Build/">
+    <File Path="../root.build" />
+    <File Path="make.build" />
+    <Project Path="Retarget/Retarget.csproj" />
+  </Folder>
+  <Folder Name="/nuspec/">
+    <File Path="Rebex.Castle/Rebex.Elliptic.Castle.nuspec" />
+    <File Path="Rebex.Curve25519/Rebex.Elliptic.Curve25519.nuspec" />
+    <File Path="Rebex.Ed25519/Rebex.Elliptic.Ed25519.nuspec" />
+  </Folder>
+  <Project Path="Rebex.Castle/Rebex.Castle.csproj" />
+  <Project Path="Rebex.Curve25519/Rebex.Curve25519.csproj" />
+  <Project Path="Rebex.Ed25519/Rebex.Ed25519.csproj" />
+</Solution>
