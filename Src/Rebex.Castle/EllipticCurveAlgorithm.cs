@@ -302,6 +302,16 @@ namespace Rebex.Security.Cryptography
 			if (curveOid != null && _info.PublicKeyParamSet != null && !curveOid.Equals(_info.PublicKeyParamSet))
 				throw new InvalidOperationException("EC key curve mismatch.");
 
+			try
+			{
+				// check 1 <= d < n
+				_info.Parameters.ValidatePrivateScalar(d);
+			}
+			catch (ArgumentException)
+			{
+				throw new InvalidOperationException("Invalid EC key.");
+			}
+
 			// RFC 5915: The publicKey field of ECPrivateKey is OPTIONAL
 			var pub = ecpk.GetPublicKey();
 			if (pub != null)
