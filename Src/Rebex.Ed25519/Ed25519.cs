@@ -61,12 +61,12 @@ namespace Rebex.Security.Cryptography
 			var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
 			rng.GetBytes(seed);
 #else
-			using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
+            using (var rng = System.Security.Cryptography.RandomNumberGenerator.Create())
             {
                 rng.GetBytes(seed);
             }
 #endif
-			Ed25519Inner.KeyPairFromSeed(out _publicKey, out _privateKey, seed);
+            Ed25519Inner.KeyPairFromSeed(out _publicKey, out _privateKey, seed);
         }
 
         /// <summary>

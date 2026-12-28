@@ -100,7 +100,7 @@ namespace Elliptic
             if (privateKey == null) throw new ArgumentNullException("privateKey");
             if (privateKey.Length != 32) throw new ArgumentException(String.Format("privateKey must be 32 bytes long (but was {0} bytes long)", privateKey.Length), "privateKey");
 
-			RandomNumberGenerator.Create().GetBytes(privateKey);
+            RandomNumberGenerator.Create().GetBytes(privateKey);
             ClampPrivateKeyInline(privateKey);
 
             Core(publicKey, signingKey, privateKey, null);
@@ -829,9 +829,9 @@ namespace Elliptic
             Copy(x[1], dx);
             Set(z[1], 1);
 
-            for (int i = 32; i-- != 0; )
+            for (int i = 32; i-- != 0;)
             {
-                for (int j = 8; j-- != 0; )
+                for (int j = 8; j-- != 0;)
                 {
                     /* swap arguments depending on bit */
                     int bit1 = (privateKey[i] & 0xFF) >> j & 1;

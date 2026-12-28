@@ -79,5 +79,5 @@
     <Compile Include="..\..\external\Chaos.NaCl\Chaos.NaCl\Internal\Sha512Internal.cs" Link="Chaos.NaCl\Internal\Sha512Internal.cs" />
     <Compile Include="..\..\external\Chaos.NaCl\Chaos.NaCl\Sha512.cs" Link="Chaos.NaCl\Sha512.cs" />
   </ItemGroup>
-  
+
 </Project>
